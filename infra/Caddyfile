@@ -1,0 +1,142 @@
+# /mnt/hdd1_my/infra/Caddyfile
+# Hostnames are <app>.{$LAN_DOMAIN}; LAN_DOMAIN comes from infra/.env
+# (e.g. 192-168-2-50.sslip.io). Plain HTTP on the LAN for now.
+# Sites whose app isn't running yet simply return "502 Bad Gateway".
+
+{
+	auto_https off
+}
+
+(common) {
+	encode zstd gzip
+}
+
+# --- Infra -----------------------------------------------------------------
+http://dash.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy homepage:3000
+}
+
+http://status.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy uptime-kuma:3001
+}
+
+http://ntfy.{$LAN_DOMAIN} {
+	reverse_proxy ntfy:80
+}
+
+http://disks.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy scrutiny:8080
+}
+
+# --- Media (mediastack) ---------------------------------------------------
+# Jellyfin: bridge network -> "jellyfin:8096"
+#           network_mode: host -> "host.docker.internal:8096"
+http://jellyfin.{$LAN_DOMAIN} {
+	reverse_proxy jellyfin:8096
+}
+
+http://requests.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy jellyseerr:5055
+}
+
+http://sonarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy sonarr:8989
+}
+
+http://radarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy radarr:7878
+}
+
+http://lidarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy lidarr:8686
+}
+
+http://prowlarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy prowlarr:9696
+}
+
+http://bazarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy bazarr:6767
+}
+
+http://qbit.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy gluetun:8080    # qBittorrent lives inside gluetun's network
+}
+
+http://jellystat.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy jellystat:3000
+}
+
+http://cleanuparr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy cleanuparr:11011
+}
+
+http://tdarr.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy tdarr:8265
+}
+
+http://music.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy navidrome:4533
+}
+
+# --- Apps -----------------------------------------------------------------
+http://photos.{$LAN_DOMAIN} {
+	reverse_proxy immich-server:2283
+}
+
+http://paperless.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy paperless:8000
+}
+
+http://sync.{$LAN_DOMAIN} {
+	reverse_proxy syncthing:8384 {
+		header_up Host {upstream_hostport}   # Syncthing rejects foreign Host headers
+	}
+}
+
+http://recipes.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy mealie:9000
+}
+
+http://pdf.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy stirling-pdf:8080
+}
+
+http://rss.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy freshrss:80
+}
+
+# --- Identity / storage ---------------------------------------------------
+http://auth.{$LAN_DOMAIN} {
+	reverse_proxy keycloak:8080
+}
+
+http://s3.{$LAN_DOMAIN} {
+	reverse_proxy garage:3900
+}
+
+
+# --- Apps ---------------------------------------------------------------------
+# automata SPA (nginx "web" from automata_frontend); nginx proxies /api/ to the backend
+http://automata.{$LAN_DOMAIN} {
+	import common
+	reverse_proxy automata-web:80
+}

@@ -1,0 +1,204 @@
+---
+# /mnt/hdd1_my/infra/config/homepage/services.yaml
+#
+# href     = the address YOUR BROWSER opens (through Caddy)
+# widget   = the address HOMEPAGE uses internally (container names on Docker networks)
+# server/container = live container status from docker.yaml
+# {{HOMEPAGE_VAR_*}} values come from environment variables set in infra/.env
+#
+# A service whose app isn't installed yet just shows an error tile: delete its block.
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://jellyfin.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Movies & TV
+        server: genesis
+        container: jellyfin
+        widget:
+          type: jellyfin
+          version: 2
+          url: "{{HOMEPAGE_VAR_JELLYFIN_URL}}"
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: true
+          enableUser: true
+          showEpisodeNumber: true
+
+    - Jellyseerr:
+        icon: jellyseerr.png
+        href: http://requests.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Requests
+        server: genesis
+        container: jellyseerr
+        widget:
+          type: jellyseerr
+          url: http://jellyseerr:5055
+          key: "{{HOMEPAGE_VAR_JELLYSEERR_KEY}}"
+
+    - Jellystat:
+        icon: mdi-chart-bar
+        href: http://jellystat.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Watch statistics
+        server: genesis
+        container: jellystat
+
+    - MiniDLNA:
+        icon: mdi-television-classic
+        description: TV media server (DLNA)
+        server: genesis
+        container: minidlna
+
+- Downloads & Automation:
+    - Sonarr:
+        icon: sonarr.png
+        href: http://sonarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: TV shows
+        server: genesis
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          enableQueue: true
+
+    - Radarr:
+        icon: radarr.png
+        href: http://radarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Movies
+        server: genesis
+        container: radarr
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          enableQueue: true
+
+    - Lidarr:
+        icon: lidarr.png
+        href: http://lidarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Music
+        server: genesis
+        container: lidarr
+        widget:
+          type: lidarr
+          url: http://lidarr:8686
+          key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
+
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://prowlarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Indexers
+        server: genesis
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+
+    - Bazarr:
+        icon: bazarr.png
+        href: http://bazarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Subtitles
+        server: genesis
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://qbit.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Torrents (via Mullvad)
+        server: genesis
+        container: qbittorrent
+        widget:
+          type: qbittorrent
+          url: http://gluetun:8080
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+          enableLeechProgress: true
+
+    - Gluetun:
+        icon: gluetun.png
+        description: Mullvad VPN tunnel
+        server: genesis
+        container: gluetun
+        widget:
+          type: gluetun
+          version: 2
+          url: http://gluetun:8000
+          key: "{{HOMEPAGE_VAR_GLUETUN_KEY}}"
+          fields: ["public_ip", "region", "country"]
+
+    - Tdarr:
+        icon: tdarr.png
+        href: http://tdarr.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Transcoding
+        server: genesis
+        container: tdarr
+
+
+- Infrastructure:
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: http://status.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Service monitoring
+        server: genesis
+        container: uptime-kuma
+        widget:
+          type: uptimekuma
+          url: http://uptime-kuma:3001
+          slug: homelab          # create a status page with this slug in Uptime Kuma
+
+    - Scrutiny:
+        icon: scrutiny.png
+        href: http://disks.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Disk health
+        server: genesis
+        container: scrutiny
+        widget:
+          type: scrutiny
+          url: http://scrutiny:8080
+
+    - ntfy:
+        icon: ntfy.png
+        href: http://ntfy.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Notifications
+        server: genesis
+        container: ntfy
+
+    - Caddy:
+        icon: caddy.png
+        description: Reverse proxy
+        server: genesis
+        container: caddy
+
+    - diun:
+        icon: mdi-update
+        description: Image update alerts
+        server: genesis
+        container: diun
+
+    - FlareSolverr:
+        icon: mdi-cloud-lock-outline
+        description: Cloudflare bypass for Prowlarr
+        server: genesis
+        container: flaresolverr
+
+- Identity & Storage:
+    - Keycloak:
+        icon: keycloak.png
+        href: http://auth.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Identity provider
+        server: genesis
+        container: keycloak
+
+    - Garage S3:
+        icon: mdi-bucket-outline
+        href: http://s3.{{HOMEPAGE_VAR_LAN_DOMAIN}}
+        description: Object storage
+        server: genesis
+        container: garage
+

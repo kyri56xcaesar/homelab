@@ -1,0 +1,16 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/docker/
+
+# my-docker:
+#   host: 127.0.0.1
+#   port: 2375
+
+# my-docker:
+#   socket: /var/run/docker.sock
+#
+# /mnt/hdd1_my/infra/config/homepage/docker.yaml
+# Lets services show container state (running/healthy) and CPU/RAM stats.
+genesis:
+  host: socket-proxy
+  port: 2375

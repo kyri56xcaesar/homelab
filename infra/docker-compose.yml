@@ -1,0 +1,148 @@
+# /mnt/hdd1_my/infra/docker-compose.yml
+# Infrastructure without local DNS and without backups:
+# reverse proxy, dashboard, monitoring, notifications, disk health, update alerts.
+# Requires the shared network once:  docker network create proxy
+
+name: infra
+
+networks:
+  proxy:
+    external: true
+  mediastack:                 # lets Caddy, Homepage and Uptime Kuma reach the media containers
+    external: true
+    name: mediastack_default
+  socket:
+    internal: true
+
+services:
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: socket-proxy
+    environment:
+      - CONTAINERS=1        # list containers + status + stats (Homepage, diun)
+      - IMAGES=1            # image info (diun)
+      - INFO=1
+      - POST=0              # read-only: nothing can start/stop/change containers
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    networks:
+      - socket
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    environment:
+      - LAN_DOMAIN=${LAN_DOMAIN}          # used as {$LAN_DOMAIN} in the Caddyfile
+    ports:
+      - "80:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach host-network containers (e.g. Jellyfin)
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./config/caddy/data:/data
+      - ./config/caddy/config:/config
+    networks:
+      - proxy
+      - mediastack
+    restart: unless-stopped
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - HOMEPAGE_ALLOWED_HOSTS=dash.${LAN_DOMAIN}
+      - HOMEPAGE_VAR_LAN_DOMAIN=${LAN_DOMAIN}
+      - HOMEPAGE_VAR_JELLYFIN_URL=${JELLYFIN_URL}
+      - HOMEPAGE_VAR_JELLYFIN_KEY=${JELLYFIN_KEY}
+      - HOMEPAGE_VAR_JELLYSEERR_KEY=${JELLYSEERR_KEY}
+      - HOMEPAGE_VAR_SONARR_KEY=${SONARR_KEY}
+      - HOMEPAGE_VAR_RADARR_KEY=${RADARR_KEY}
+      - HOMEPAGE_VAR_LIDARR_KEY=${LIDARR_KEY}
+      - HOMEPAGE_VAR_PROWLARR_KEY=${PROWLARR_KEY}
+      - HOMEPAGE_VAR_TDARR_KEY=${TDARR_KEY}
+      - HOMEPAGE_VAR_BAZARR_KEY=${BAZARR_KEY}
+      - HOMEPAGE_VAR_QBIT_USER=${QBIT_USER}
+      - HOMEPAGE_VAR_QBIT_PASS=${QBIT_PASS}
+      - HOMEPAGE_VAR_GLUETUN_KEY=${GLUETUN_KEY}
+    volumes:
+      - ./config/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # container status; LAN-only app
+      - /mnt/hdd1_my:/mnt/hdd1_my:ro
+    networks:
+      - proxy
+      - mediastack
+      - socket
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptime-kuma
+    volumes:
+      - ./config/uptime-kuma:/app/data
+    networks:
+      - proxy
+      - mediastack
+    restart: unless-stopped
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    command: serve
+    environment:
+      - TZ=${TZ}
+      - NTFY_BASE_URL=http://ntfy.${LAN_DOMAIN}
+      - NTFY_CACHE_FILE=/var/cache/ntfy/cache.db
+      - NTFY_BEHIND_PROXY=true
+      - NTFY_AUTH_FILE=/var/cache/ntfy/user.db
+      - NTFY_AUTH_DEFAULT_ACCESS=deny-all
+      - NTFY_UPSTREAM_BASE_URL=https://ntfy.sh
+    volumes:
+      - ./config/ntfy/cache:/var/cache/ntfy
+      - ./config/ntfy/etc:/etc/ntfy
+    networks:
+      - proxy
+      - mediastack            # so Sonarr/Radarr can send notifications to http://ntfy
+    restart: unless-stopped
+
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    cap_add:
+      - SYS_RAWIO
+    devices:
+      - /dev/sda:/dev/sda
+      - /dev/sdb:/dev/sdb
+    volumes:
+      - /run/udev:/run/udev:ro
+      - ./config/scrutiny/config:/opt/scrutiny/config
+      - ./config/scrutiny/influxdb:/opt/scrutiny/influxdb
+    mem_limit: 512m
+    networks:
+      - proxy
+    restart: unless-stopped
+
+  diun:
+    image: crazymax/diun:latest
+    container_name: diun
+    environment:
+      - TZ=${TZ}
+      - LOG_LEVEL=info
+      - DIUN_WATCH_SCHEDULE=0 */6 * * *
+      - DIUN_PROVIDERS_DOCKER=true
+      - DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT=true
+      - DIUN_NOTIF_NTFY_ENDPOINT=http://ntfy
+      - DIUN_NOTIF_NTFY_TOPIC=homelab-updates
+      - DIUN_NOTIF_NTFY_TOKEN=${NTFY_TOKEN}
+    volumes:
+      - ./config/diun:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+    restart: unless-stopped
+

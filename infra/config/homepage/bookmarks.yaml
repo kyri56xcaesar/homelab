@@ -1,0 +1,30 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/bookmarks
+
+- Developer:
+    - Github:
+        - abbr: GH
+          href: https://github.com/kyri56xcaesar
+
+
+# /mnt/hdd1_my/infra/config/homepage/bookmarks.yaml
+- Guides:
+    - TRaSH Guides:
+        - icon: mdi-book-open-variant
+          href: https://trash-guides.info
+    - Homepage docs:
+        - icon: homepage.png
+          href: https://gethomepage.dev
+    - Servarr Wiki:
+        - icon: mdi-wikipedia
+          href: https://wiki.servarr.com
+
+- Checks:
+    - Mullvad connection check:
+        - icon: mdi-shield-check
+          href: https://mullvad.net/en/check
+    - Torrent IP leak test:
+        - icon: mdi-magnet
+          href: https://ipleak.net
+

@@ -1,0 +1,40 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/settings/
+
+providers:
+  openweathermap: openweathermapapikey
+  weatherapi: weatherapiapikey
+
+# /mnt/hdd1_my/infra/config/homepage/settings.yaml
+title: Genesis Homelab
+favicon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png
+
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot          # small status dot per service (needs server/container or siteMonitor)
+useEqualHeights: true
+hideVersion: true
+
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+
+layout:
+  Media:
+    style: row
+    columns: 4
+  Downloads & Automation:
+    style: row
+    columns: 4
+  Apps:
+    style: row
+    columns: 4
+  Infrastructure:
+    style: row
+    columns: 4
+  Identity & Storage:
+    style: row
+    columns: 2
+

@@ -1,0 +1,82 @@
+# ---------- Secrets ----------
+*.env
+.env*
+!.env.template
+*.key
+*.pem
+
+# App configs that embed API keys / passwords
+config/*/config.xml
+config/bazarr/config/config.yaml
+config/jellyseerr/settings*.json
+config/qbittorrent/qBittorrent/qBittorrent.conf
+config/gluetun/auth/
+config/tdarr/configs/
+# ASP.NET data-protection keys (crypto material)
+config/*/asp/
+config/jellyfin/.aspnet/
+
+# ---------- Databases ----------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bolt
+*.mmdb
+db/
+wal/*
+engine/*
+influxdb/
+SQLiteBackups/
+
+# ---------- Runtime junk ----------
+*.pid
+*.lock
+lockfile
+logs/
+log/
+Logs/
+*.log
+*.log.*
+Sentry/
+cache/
+.cache/
+Cache/
+*.bak*
+
+# ---------- Backups ----------
+Backups/
+backup/
+*.zip
+
+# ---------- Generated / downloaded data ----------
+MediaCover/
+config/prowlarr/Definitions/
+config/jellyfin/data/metadata/
+config/jellyfin/data/plugins/
+config/jellyfin/data/data/
+config/jellyfin/users/
+config/tdarr/server/
+config/gluetun/servers*.json
+config/gluetun/servers/
+config/qbittorrent/qBittorrent/BT_backup/
+config/qbittorrent/qBittorrent/qBittorrent-data.conf
+config/bazarr/config/analytics_visitor_id.txt
+config/bazarr/config/announcements.json
+config/bazarr/config/releases.txt
+config/bazarr/config/throttled_providers.dat
+config/jellyseerr/anime-list.xml
+
+# Infra service state
+infra/config/caddy/data/
+infra/config/caddy/config/
+infra/config/uptime-kuma/
+infra/config/ntfy/cache/
+infra/config/diun/
+
+# ---------- Stale ----------
+config/jellyseerr.old/
+
+# ---------- Personal ----------
+notes.txt

@@ -1,0 +1,36 @@
+---
+# /mnt/hdd1_my/infra/config/homepage/widgets.yaml
+# Top bar: system resources, search, clock, weather.
+
+- resources:
+    label: Server
+    cpu: true
+    memory: true
+    cputemp: true
+    uptime: true
+    units: metric
+    refresh: 5000
+
+- resources:
+    label: Media disk
+    disk: /mnt/hdd1_my       # mounted read-only into the Homepage container
+
+- search:
+    provider: duckduckgo
+    target: _blank
+
+- datetime:
+    text_size: md
+    format:
+      dateStyle: medium
+      timeStyle: short
+      hour12: false
+
+- openmeteo:
+    label: Weather
+    latitude: 37.98          # change to your location
+    longitude: 23.73
+    timezone: Europe/Athens
+    units: metric
+    cache: 15
+
